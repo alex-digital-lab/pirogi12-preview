@@ -33,7 +33,7 @@ img,video {display:block}
 h1,h2,h3,strong {font-weight:800}
 h1,h2 {font-size:clamp(25px,2.4vw,34px);line-height:1.14;letter-spacing:-.04em}
 .wrap {width:min(calc(100% - var(--edge)*2),var(--max)); margin:auto}
-.round, .soft, .primary, .points, .offers, .bag, .desktop-actions a, .menu-link, .listen, .edit {
+.round, .soft, .primary, .points, .offers, .bag, .call-link, .menu-link, .listen, .edit {
   display:inline-flex; align-items:center; justify-content:center; gap:8px;
 }
 .round {width:44px;height:44px;border-radius:50%;flex:none}
@@ -53,7 +53,12 @@ header {display:flex;align-items:center;gap:clamp(16px,2vw,32px);height:84px}
 .address span span,.address small {display:block; text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 .address span span {font-weight:600}
 .address small {color:var(--muted);font-size:14px; margin-top:2px}
-.desktop-actions {display:flex;align-items:center;gap:20px}
+.header-actions {display:flex;align-items:center;gap:20px}
+.call-link {color:var(--ink);gap:10px;font-weight:600}
+.call-icon {display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--cream)}
+.phone-number {color:var(--muted);font-weight:500;white-space:nowrap;margin-left:4px}
+.panel-delivery .call-link {display:flex;width:fit-content;margin:14px auto 0}
+footer.wrap {display:flex;justify-content:center;padding-block:32px}
 .points {gap:6px; white-space:nowrap; background:var(--sand);font-weight:600}
 .points svg {fill:var(--orange);stroke:var(--orange)}
 .bag {height:48px; gap:10px; padding:0 20px; font-weight:700; white-space:nowrap}
@@ -115,7 +120,7 @@ header {display:flex;align-items:center;gap:clamp(16px,2vw,32px);height:84px}
 .pages i {display:block; width:100%;height:100%;background:var(--orange);transform-origin:left; animation:progress linear both}
 @keyframes progress {from{transform:scaleX(0)} to{transform:scaleX(1)}}
 
-.catalog {padding-bottom:calc(112px + env(safe-area-inset-bottom));min-height:80vh}
+.catalog {min-height:calc(80vh - 112px)}
 .filters {display:flex;gap:20px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:3;background:white;padding-block:10px}
 .search {display:flex;align-items:center;gap:12px;color:var(--muted);background:var(--cream);border-radius:99px;padding-inline:18px;flex:1;max-width:480px}
 .search input {background:none;border:0;height:48px;min-width:0;width:100%}
@@ -250,7 +255,7 @@ form input {
 @media (hover:hover) {
   .product-open:hover img {transform:scale(1.035)}
   .plus:hover {transform:scale(1.06)}
-  .offers:hover,.address:hover,.listen:hover {text-decoration:underline;text-underline-offset:4px}
+  .offers:hover,.address:hover,.listen:hover,.call-link:hover .phone-number {text-decoration:underline;text-underline-offset:4px}
   .categories button:not([aria-pressed=true]):hover,.soft:hover,.offer:hover {background:var(--sand)}
 }
 @media (min-width:741px) {
@@ -260,6 +265,7 @@ form input {
   .hint {top:84px;bottom:auto;animation:fade .2s ease-out}
 }
 @media (min-width:1101px) {
+  header .call-icon {background:transparent}
   .pages {min-height:44px}
   .filters {padding-block:4px}
   .catalog h1 {margin:8px 0 12px;font-size:30px}
@@ -270,13 +276,15 @@ form input {
 }
 @media (max-width:1100px) {
   .grid {grid-template-columns:repeat(3,minmax(0,1fr))}
-  .desktop-actions a {display:none}
   .categories button {padding-inline:16px}
   .film span {font-size:17px}
 }
+@media (min-width:769px) and (max-width:1100px) {
+  .header-actions .call-link {display:none}
+}
 @media (max-width:860px) {
   header {gap:16px}
-  .desktop-actions {display:none}
+  .header-actions .offers {display:none}
   .promo {width:100%;--size:min(56vw,390px);--gap:6px}
   .prev {left:16px}
   .next {right:16px}
@@ -292,7 +300,11 @@ form input {
   .grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
   .promo {--size:min(calc(100vw - 68px),412px)}
   .slide {border-radius:22px}
-  .prev,.next,header .bag {display:none}
+  .prev,.next {display:none}
+}
+@media (max-width:768px) {
+  header .bag,header .points {display:none}
+  footer.wrap {padding-bottom:calc(88px + env(safe-area-inset-bottom))}
   .dock {
     position:fixed;inset:auto 0 0;z-index:4;display:grid;align-items:center;
     grid-template-columns:repeat(3,1fr) 1.65fr;gap:2px;box-shadow:0 -4px 20px #0b3b3c0d;
@@ -322,7 +334,6 @@ form input {
   .address small {font-size:13px}
   .brand {font-size:18px;gap:4px}
   .brand b {width:29px;height:29px;font-size:17px}
-  .points {padding:0 10px;gap:4px;font-size:15px}
   .film span {font-size:19px}
   .pages {min-height:44px}
   .pages [aria-current=true] span {width:28px}
@@ -342,7 +353,7 @@ form input {
 @media (max-width:359px) {
   :root {--edge:12px}
   .brand {font-size:16px}
-  .address>svg,.points svg {display:none}
+  .address>svg {display:none}
   .address>span {max-width:35vw}
   .address span span {font-size:14px}
   .product {--inset:8px}

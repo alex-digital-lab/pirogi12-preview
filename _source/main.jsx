@@ -1,10 +1,10 @@
 import React, {useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {ChevronDown, Gift, MapPin, Phone, ShoppingBag, Star, Utensils} from 'lucide-react';
+import {ChevronDown, Gift, MapPin, ShoppingBag, Star, Utensils} from 'lucide-react';
 import {menu, money, club, ui, giftThreshold} from './menu';
 import Promo, {banner} from './Promo';
 import {Catalog, Details} from './Catalog';
-import {Basket, Delivery, Hint, Sheet} from './Panels';
+import {Basket, CallLink, Delivery, Hint, Sheet} from './Panels';
 import './style.css';
 
 const session = 'pirogi12-preview';
@@ -89,14 +89,15 @@ function Shop() {
       <button className="address" onClick={()=>open('delivery')}>
         <MapPin size={22}/><span><span>{delivery.address || 'Выбрать адрес'}</span><small>{time}</small></span><ChevronDown size={16}/>
       </button>
-      <div className="desktop-actions">
-        <a href="tel:+79151212120" aria-label="Позвонить +7 (915) 121-21-20"><Phone size={20}/></a>
+      <div className="header-actions">
+        <CallLink compact/>
         {promos}
       </div>
       {points}{bag}
     </header>
     <Promo open={open} blocked={!!panel}/>
     <Catalog {...{group,select,cart,change,open,search,setSearch}}/>
+    <footer className="wrap"><CallLink/></footer>
     <nav className="dock" aria-label="Основное меню">
       <button className="menu-link" onClick={()=>select(group)}><Utensils/>Меню</button>
       <button onClick={()=>open('points')}><Star/>Баллы</button>

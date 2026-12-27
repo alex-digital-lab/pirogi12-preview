@@ -28,7 +28,7 @@ function Card({item, cart, change, open}) {
   const selected = count > 0;
   const previous = useRef(selected);
   useLayoutEffect(()=>{
-    if (selected && !previous.current && matchMedia('(max-width: 740px)').matches) {
+    if (selected && !previous.current && matchMedia('(max-width: 768px)').matches) {
       const bottom=card.current.getBoundingClientRect().bottom;
       const limit=document.querySelector('.dock').getBoundingClientRect().top-10;
       if (bottom>limit) window.scrollBy({top:bottom-limit,behavior:'instant'});

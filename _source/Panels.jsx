@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Clock3, MapPin, Square, Volume2, X} from 'lucide-react';
+import {Clock3, MapPin, Phone, Square, Volume2, X} from 'lucide-react';
 import {club, giftThreshold, money, ui, weight} from './menu';
 import {Photo, Stepper} from './Catalog';
 import {banner} from './Promo';
@@ -67,6 +67,14 @@ export function Sheet({children, close, type}) {
   </dialog>;
 }
 
+export function CallLink({compact=false}) {
+  const phone=ui['Телефон'];
+  return <a className="call-link" href={'tel:'+phone.replace(/[^+0-9]/g,'')} aria-label={'Позвонить '+phone}>
+    <span className="call-icon"><Phone size={20} aria-hidden="true"/></span>
+    {!compact && <span>Позвонить <span className="phone-number">{phone}</span></span>}
+  </a>;
+}
+
 function localTime() {
   const parts = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'});
   return parts.format(new Date()).replace(' ','T');
@@ -98,6 +106,7 @@ export function Delivery({delivery, save}) {
       <input type="datetime-local" name="time" required min={localTime()} defaultValue={delivery.time}
         onChange={e=>e.target.setCustomValidity('')}/></label>}
     <button type="submit" className="primary">Сохранить</button>
+    <CallLink/>
   </form>;
 }
 
