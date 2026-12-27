@@ -2,7 +2,7 @@
   "name": "pirogi12-preview",
   "private": true,
   "type": "module",
-  "scripts": { "build": "node _source/build.mjs", "check": "node _source/check.mjs" },
+  "scripts": { "build": "node _source/build.mjs", "check": "node _source/check.mjs", "check:voices": "node _source/check-voices.mjs" },
   "dependencies": {
     "lucide-react": "^0.563.0",
     "react": "19.3.1",

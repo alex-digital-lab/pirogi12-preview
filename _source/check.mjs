@@ -26,15 +26,19 @@ async function check(width,height) {
     if(scope!=='header') assert.match(await link.innerText(),/\+7 \(915\) 121-21-20/);
   };
   const shot=name=>page.screenshot({path:'review/'+name+'-'+width+'.png'});
-  const checkVoice=async (name,file)=>{
+  const checkVoice=async file=>{
+    const speaker=file.split('_')[0];
+    await el('.portrait.'+speaker+' img').evaluate(i=>i.decode());
     const audio=el('.hint audio');
     await click('.listen');
     if (await audio.count()) {
       assert.equal(await audio.getAttribute('src'),'./media/audio/'+file);
       await page.waitForFunction(()=>document.querySelector('.hint audio')?.currentTime>0);
+      assert.equal(await el('.listen').getAttribute('aria-pressed'),'true');
       await click('.listen');
       assert.ok(await audio.evaluate(a=>a.paused && a.currentTime===0));
     } else {
+      const name=speaker==='timur'?'Тимура':'Зары';
       assert.equal(await el('.voice-note').innerText(),'Голос '+name+' добавим следующим шагом');
       await page.waitForTimeout(300);
       await shot(file.split('.')[0]);
@@ -143,14 +147,16 @@ async function check(width,height) {
   assert.match(await el('.address').innerText(),/Тестовый адрес/);
   const nav=mobile?'.dock ':'header ';
   await click(nav+'.offers');
+  await checkVoice('zara_promo_1.mp3');
+  await click('.dismiss');
   await click('.offer:last-child');
   await click('.close');
   await click(mobile?'.dock button:nth-child(2)':'.points');
-  await el('.portrait.zara img').evaluate(i=>i.decode());
+  await el('.portrait.timur img').evaluate(i=>i.decode());
   await targets();
   await page.waitForTimeout(350);
   await shot('points');
-  await checkVoice('Зары','zara_1.mp3');
+  await checkVoice('timur_points_1.mp3');
   await click('.dismiss');
   await click('.close');
   await el('input[type=search]').fill('тыквой');
@@ -176,7 +182,11 @@ async function check(width,height) {
   await page.waitForTimeout(350);
   await shot('cranberry');
   await click('.add');
+  await checkVoice('timur_drink_1.mp3');
+  await click('.dismiss');
   await click(nav+'.bag');
+  await checkVoice('zara_cart_1.mp3');
+  await click('.dismiss');
   await el('.line .drink-art img').evaluate(i=>i.decode());
   await click('.line .stepper button:first-child');
   await click('.close');
@@ -194,21 +204,23 @@ async function check(width,height) {
   await shot('product');
   assert.match(await el('.add').innerText(),/950/);
   await click('.add');
-  await el('.portrait.timur img').evaluate(i=>i.decode());
-  await checkVoice('Тимура','timur_3.mp3');
+  await checkVoice('zara_first_pie_1.mp3');
   await click('.dismiss');
   await click('.product:first-child .stepper button:last-child');
-  await el('.portrait.timur img').evaluate(i=>i.decode());
-  assert.match(await el('.hint').innerText(),/компания/);
+  await el('.portrait.zara img').evaluate(i=>i.decode());
+  assert.match(await el('.hint').innerText(),/Два сытных пирога/);
   await page.waitForTimeout(350);
   await shot('tip');
-  await checkVoice('Тимура','timur_1.mp3');
+  await checkVoice('zara_two_savory_1.mp3');
   await click('.dismiss');
   await click('.product:nth-child(2) .plus');
+  await click('.dismiss');
   await click(nav+'.bag');
+  await checkVoice('timur_cart_1.mp3');
   assert.match(await el('.sum').innerText(),/3\s400/);
   await click('.line:nth-of-type(1) .stepper button:first-child');
   assert.match(await el('.sum').innerText(),/2\s450/);
+  await checkVoice('timur_near_gift_1.mp3');
   await targets();
   await page.waitForTimeout(380);
   await shot('cart');

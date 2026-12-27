@@ -17,6 +17,11 @@ function entries(block) {
 }
 export const ui = fields(block('Витрина'));
 export const club = fields(block('Клуб'));
+export const replies = {};
+for (const [file,text] of Object.entries(fields(block('Реплики')))) {
+  const [,who,scenario] = file.match(/^(zara|timur)_([a-z_]+)_\d+\.mp3$/);
+  (replies[scenario] ??= []).push({who,file,text});
+}
 export const setsIntro = fields(block('Наборы').split('### ')[0]);
 export const categories = ['sets','savory','sweet','drinks'].map((id,i) =>
   ({id, label:ui['Категории'].split(' | ')[i]}));

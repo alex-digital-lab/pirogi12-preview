@@ -4,19 +4,24 @@ import {club, giftThreshold, money, ui, weight} from './menu';
 import {Photo, Stepper} from './Catalog';
 import {banner} from './Promo';
 
-export function Hint({hint, close}) {
+export function Hint({hint, close, expire}) {
   const [talking,setTalking] = useState(false);
   const [unavailable,setUnavailable] = useState(false);
   const voice = useRef(null);
   const recorded = __VOICE_FILES__.includes(hint.file);
   useEffect(()=> {
     if (talking) return;
-    const timeout = setTimeout(close, 8500);
+    const timeout = setTimeout(expire, 8500);
     return () => clearTimeout(timeout);
   }, [talking,unavailable]);
   useEffect(()=>{
     const audio = voice.current;
-    return () => audio?.pause();
+    return () => {
+      if (audio) {
+        audio.pause();
+        audio.currentTime=0;
+      }
+    };
   }, []);
   function noVoice() {
     setTalking(false);
@@ -31,6 +36,8 @@ export function Hint({hint, close}) {
       setTalking(false);
       return;
     }
+    const video=document.querySelector('.film video');
+    if (video) video.muted=true;
     setTalking(true);
     audio.play().catch(error=>{ if (error.name!=='AbortError') noVoice(); });
   }
@@ -38,10 +45,10 @@ export function Hint({hint, close}) {
     <div className={'portrait '+hint.who}><img src={banner(hint.who)} alt={hint.who==='zara'?'Зара':'Тимур'}/></div>
     <div><p role="status">{hint.text}</p>
       {recorded && <audio ref={voice} preload="none" src={'./media/audio/'+hint.file}
-        onEnded={()=>setTalking(false)} onError={noVoice}/>}
+        onPause={()=>setTalking(false)} onEnded={()=>setTalking(false)} onError={noVoice}/>}
       {unavailable ? <span className="voice-note" role="status">
         {club[hint.who==='zara'?'Голос Зары':'Голос Тимура']}
-      </span> : <button className="listen" onClick={speak}>
+      </span> : <button className="listen" onClick={speak} aria-pressed={talking}>
         {talking ? <Square size={15}/> : <Volume2 size={17}/>}
         {talking?'Остановить':'Послушать'}
       </button>}
@@ -110,9 +117,10 @@ export function Delivery({delivery, save}) {
   </form>;
 }
 
-export function Basket({lines, total, change, back, delivery, edit}) {
+export function Basket({lines, total, change, back, delivery, edit, children}) {
   return <>
     <h2 id="sheet-name">{lines.length ? 'Корзина' : 'Корзина пока пуста'}</h2>
+    {children}
     {lines.map(({item,index,variant,count})=>
       <article className="line" key={item.id+':'+index}>
         <Photo item={item} id={variant.photo}/>

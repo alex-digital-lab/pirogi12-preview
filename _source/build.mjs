@@ -1,7 +1,7 @@
 import { build } from 'vite';
 import { cp, readdir } from 'node:fs/promises';
 
-const voices = (await readdir('media/audio')).filter(name=>/^(zara|timur)_\d+\.mp3$/.test(name));
+const voices = (await readdir('media/audio')).filter(name=>/^(zara|timur)_[a-z_]+_\d+\.mp3$/.test(name));
 
 // Pages serves the root of main. Only copy generated files, never clear media/.
 await build({

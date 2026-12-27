@@ -51,6 +51,7 @@ export default function Promo({open, blocked}) {
 
   function toggleSound() {
     const video = clip.current;
+    if (video.muted) document.querySelector('.hint audio')?.pause();
     video.muted = !video.muted;
     setSilent(video.muted);
     if (video.paused) {
@@ -117,6 +118,7 @@ export default function Promo({open, blocked}) {
             onClick={() => active ? open(action) : go(i)}>
             {name ? (started || Math.abs(offset)<=1) && <img draggable="false" alt={title} src={banner(name)}/> :
               <><video ref={clip} autoPlay={!paused} muted={silent} playsInline loop
+                onVolumeChange={e=>setSilent(e.currentTarget.muted)}
                 onPlaying={()=>setPlaying(true)} onWaiting={()=>setPlaying(false)} onPause={()=>setPlaying(false)}
                 disablePictureInPicture disableRemotePlayback poster="./media/pirogi12_loop_poster.jpg"
                 src="./media/pirogi12_site_loop.mp4" aria-hidden="true"/>
