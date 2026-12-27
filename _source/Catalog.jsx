@@ -1,10 +1,15 @@
 import React, {useLayoutEffect, useRef, useState} from 'react';
-import {Check, GlassWater, Minus, Plus, Search} from 'lucide-react';
-import {categories, image, menu, money, setsIntro, weight} from './menu';
+import {Check, Gift, Minus, Plus, Search} from 'lucide-react';
+import {categories, image, menu, money, setsIntro, ui, weight} from './menu';
+import {banner} from './Promo';
 
 export function Photo({item, id, alt=item.title}) {
-  return id ? <img src={image(id)} alt={alt} loading="lazy"/> :
-    <span className="drink-art" aria-hidden="true"><GlassWater/></span>;
+  if (id) return <img src={image(id)} alt={alt} loading="lazy"/>;
+  if (item.id !== 'cranberry') return null;
+  return <span className="drink-art grain">
+    <img src={banner('timur')} alt="" loading="lazy"/>
+    <span className="gift-badge"><Gift aria-hidden="true"/>{ui['Бейдж морса']}</span>
+  </span>;
 }
 
 export function Stepper({item, count, update}) {
@@ -31,7 +36,8 @@ function Card({item, cart, change, open}) {
     previous.current=selected;
   },[selected]);
   return <article ref={card} className={'product '+(selected?'selected':'')}>
-    <button className="product-open" aria-label={item.title} onClick={()=>open('product',item)}>
+    <button className="product-open" aria-label={item.title}
+      aria-description={item.id==='cranberry' ? ui['Бейдж морса'] : undefined} onClick={()=>open('product',item)}>
       <span className="dish"><Photo item={item} id={variant.photo} alt=""/>
         {item.badge && <span className="badge">{item.badge}</span>}
       </span>

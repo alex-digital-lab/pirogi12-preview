@@ -8,41 +8,43 @@ export function Hint({hint, close}) {
   const [talking,setTalking] = useState(false);
   const [unavailable,setUnavailable] = useState(false);
   const voice = useRef(null);
+  const recorded = __VOICE_FILES__.includes(hint.file);
   useEffect(()=> {
+    if (talking) return;
     const timeout = setTimeout(close, 8500);
-    return () => {
-      clearTimeout(timeout);
-      if (voice.current) {
-        voice.current.onend = voice.current.onerror = null;
-        window.speechSynthesis?.cancel();
-      }
-    };
+    return () => clearTimeout(timeout);
+  }, [talking,unavailable]);
+  useEffect(()=>{
+    const audio = voice.current;
+    return () => audio?.pause();
   }, []);
+  function noVoice() {
+    setTalking(false);
+    setUnavailable(true);
+  }
   function speak() {
+    const audio = voice.current;
+    if (!audio) return noVoice();
     if (talking) {
-      window.speechSynthesis?.cancel();
+      audio.pause();
+      audio.currentTime=0;
       setTalking(false);
       return;
     }
-    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return setUnavailable(true);
-    const line = new SpeechSynthesisUtterance(hint.text);
-    line.lang='ru-RU';
-    line.onend=()=>setTalking(false);
-    line.onerror=e=>{
-      setTalking(false);
-      if (!['canceled','interrupted'].includes(e.error)) setUnavailable(true);
-    };
-    voice.current=line;
     setTalking(true);
-    speechSynthesis.speak(line);
+    audio.play().catch(error=>{ if (error.name!=='AbortError') noVoice(); });
   }
   return <aside className="hint">
     <div className={'portrait '+hint.who}><img src={banner(hint.who)} alt={hint.who==='zara'?'Зара':'Тимур'}/></div>
     <div><p role="status">{hint.text}</p>
-      <button className="listen" onClick={speak} disabled={unavailable}>
+      {recorded && <audio ref={voice} preload="none" src={'./media/audio/'+hint.file}
+        onEnded={()=>setTalking(false)} onError={noVoice}/>}
+      {unavailable ? <span className="voice-note" role="status">
+        {club[hint.who==='zara'?'Голос Зары':'Голос Тимура']}
+      </span> : <button className="listen" onClick={speak}>
         {talking ? <Square size={15}/> : <Volume2 size={17}/>}
-        {unavailable?'Озвучка недоступна':talking?'Остановить':'Послушать'}
-      </button>
+        {talking?'Остановить':'Послушать'}
+      </button>}
     </div>
     <button className="dismiss round" onClick={close} aria-label="Закрыть подсказку"><X size={18}/></button>
   </aside>;

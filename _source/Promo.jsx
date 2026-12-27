@@ -1,8 +1,9 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {ChevronLeft, ChevronRight, Pause, Play, Volume2, VolumeX} from 'lucide-react';
+import {ui} from './menu';
 
 export const slides = [
-  [null, 'Кто такие Зара и Тимур? 😊', 'story'],
+  [null, ui['Сторис'].split(' | ')[0], 'story'],
   ['banner_1_hot','Горячие пироги из печи. Выбрать пирог', 'savory'],
   ['banner_2_preorder','Пироги к празднику. Оформить предзаказ', 'delivery'],
   ['banner_3_zara','Зара о тесте и начинке', 'story'],

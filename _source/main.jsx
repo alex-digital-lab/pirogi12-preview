@@ -46,8 +46,8 @@ function Shop() {
   const total=lines.reduce((sum,row)=>sum+row.count*row.variant.price,0);
   const count=lines.reduce((sum,row)=>sum+row.count,0);
   const type=panel?.type;
-  function showHint(who,text) {
-    setHint({who,text,id:++serial.current});
+  function showHint(who,number,text) {
+    setHint({who,text,file:who+'_'+number+'.mp3',id:++serial.current});
   }
   function change(item,index,delta) {
     const key=item.id+':'+index;
@@ -55,9 +55,9 @@ function Shop() {
     if (delta<0 || type==='cart' || item.group==='drinks') return;
     const savory=lines.reduce((n,row)=>n+(row.item.group==='savory'?row.count:0),0);
     const next=total+item.variants[index].price;
-    const text=item.group==='savory' && savory>=1 ? club['Тимур'] :
-      next>=giftThreshold ? club['Добавлен'] : club['Морс'];
-    showHint('timur',text);
+    if (item.group==='savory' && savory>=1) showHint('timur',1,club['Тимур']);
+    else if (next>=giftThreshold) showHint('timur',2,club['Добавлен']);
+    else showHint('timur',3,club['Морс']);
   }
   function select(id) {
     setPanel(null);
@@ -68,7 +68,7 @@ function Shop() {
   function open(type, item) {
     setHint(null);
     if(type==='sets' || type==='savory') return select(type);
-    if(type==='points') showHint('zara',club['Зара']);
+    if(type==='points') showHint('zara',1,club['Зара']);
     setPanel({type,item});
   }
   function close() {

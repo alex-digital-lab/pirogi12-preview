@@ -18,6 +18,20 @@ async function check(width,height) {
   const el=css=>page.locator(css);
   const click=async css=>mobile?el(css).tap():el(css).click();
   const shot=name=>page.screenshot({path:'review/'+name+'-'+width+'.png'});
+  const checkVoice=async (name,file)=>{
+    const audio=el('.hint audio');
+    await click('.listen');
+    if (await audio.count()) {
+      assert.equal(await audio.getAttribute('src'),'./media/audio/'+file);
+      await page.waitForFunction(()=>document.querySelector('.hint audio')?.currentTime>0);
+      await click('.listen');
+      assert.ok(await audio.evaluate(a=>a.paused && a.currentTime===0));
+    } else {
+      assert.equal(await el('.voice-note').innerText(),'Голос '+name+' добавим следующим шагом');
+      await page.waitForTimeout(300);
+      await shot(file.split('.')[0]);
+    }
+  };
   const errors=[];
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
   page.on('pageerror',e=>errors.push(e.message));
@@ -37,6 +51,7 @@ async function check(width,height) {
   assert.equal(await el('.current').getAttribute('data-slide'),'0');
   assert.ok(await el('video').evaluate(v=>v.muted && v.loop && v.playsInline && v.videoWidth>0));
   await el('.current + .slide img').evaluate(i=>i.decode());
+  assert.equal(await el('.film span').innerText(),'Кто такие Зара и Тимур?');
   await shot('menu');
   if(mobile){
     const plus=await el('.plus').first().boundingBox(), nav=await el('.dock').boundingBox();
@@ -97,6 +112,9 @@ async function check(width,height) {
   await page.waitForTimeout(520);
   await click('.film');
   await el('.duo img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())));
+  assert.match(await el('.panel-story p').first().innerText(),/который иногда втайне от неё кладёт гостям подарочный морс 😉$/);
+  await page.waitForTimeout(360);
+  await shot('story');
   await page.keyboard.press('Escape');
   await click('.address');
   await el('[name=address]').fill('Тестовый адрес');
@@ -112,7 +130,7 @@ async function check(width,height) {
   await targets();
   await page.waitForTimeout(350);
   await shot('points');
-  await click('.listen');
+  await checkVoice('Зары','zara_1.mp3');
   await click('.dismiss');
   await click('.close');
   await el('input[type=search]').fill('тыквой');
@@ -126,9 +144,22 @@ async function check(width,height) {
   await click('.close');
   await el('.categories button').last().click();
   assert.equal(await el('.product').count(),3);
-  await el('.product-open[aria-label="Клюквенный морс"] .drink-art svg').waitFor();
+  const mors='.product-open[aria-label="Клюквенный морс"]';
+  const portrait=el(mors+' .drink-art img');
+  await portrait.evaluate(i=>i.decode());
+  assert.equal(await portrait.getAttribute('src'),'./media/banners/timur.png');
+  assert.equal(await el(mors+' .gift-badge').textContent(),'Подарок от 3 000 ₽');
   await page.waitForTimeout(480);
   await shot('drinks');
+  await click(mors);
+  await el('.detail-photo .drink-art img').evaluate(i=>i.decode());
+  await page.waitForTimeout(350);
+  await shot('cranberry');
+  await click('.add');
+  await click(nav+'.bag');
+  await el('.line .drink-art img').evaluate(i=>i.decode());
+  await click('.line .stepper button:first-child');
+  await click('.close');
   await el('.categories button').nth(2).click();
   assert.equal(await el('.product').count(),1);
   await el('.categories button').nth(1).click();
@@ -144,12 +175,14 @@ async function check(width,height) {
   assert.match(await el('.add').innerText(),/950/);
   await click('.add');
   await el('.portrait.timur img').evaluate(i=>i.decode());
+  await checkVoice('Тимура','timur_3.mp3');
   await click('.dismiss');
   await click('.product:first-child .stepper button:last-child');
   await el('.portrait.timur img').evaluate(i=>i.decode());
   assert.match(await el('.hint').innerText(),/компания/);
   await page.waitForTimeout(350);
   await shot('tip');
+  await checkVoice('Тимура','timur_1.mp3');
   await click('.dismiss');
   await click('.product:nth-child(2) .plus');
   await click(nav+'.bag');
