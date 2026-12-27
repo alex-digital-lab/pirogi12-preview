@@ -1,0 +1,5 @@
+node_modules/
+.taste-skill/
+.build/
+review/
+_review.html

@@ -1,0 +1,124 @@
+import React, {useEffect, useRef, useState} from 'react';
+import {Clock3, MapPin, Square, Volume2, X} from 'lucide-react';
+import {club, giftThreshold, money, ui, weight} from './menu';
+import {Photo, Stepper} from './Catalog';
+import {banner} from './Promo';
+
+export function Hint({hint, close}) {
+  const [talking,setTalking] = useState(false);
+  const [unavailable,setUnavailable] = useState(false);
+  const voice = useRef(null);
+  useEffect(()=> {
+    const timeout = setTimeout(close, 8500);
+    return () => {
+      clearTimeout(timeout);
+      if (voice.current) {
+        voice.current.onend = voice.current.onerror = null;
+        window.speechSynthesis?.cancel();
+      }
+    };
+  }, []);
+  function speak() {
+    if (talking) {
+      window.speechSynthesis?.cancel();
+      setTalking(false);
+      return;
+    }
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return setUnavailable(true);
+    const line = new SpeechSynthesisUtterance(hint.text);
+    line.lang='ru-RU';
+    line.onend=()=>setTalking(false);
+    line.onerror=e=>{
+      setTalking(false);
+      if (!['canceled','interrupted'].includes(e.error)) setUnavailable(true);
+    };
+    voice.current=line;
+    setTalking(true);
+    speechSynthesis.speak(line);
+  }
+  return <aside className="hint">
+    <div className={'portrait '+hint.who}><img src={banner(hint.who)} alt={hint.who==='zara'?'Зара':'Тимур'}/></div>
+    <div><p role="status">{hint.text}</p>
+      <button className="listen" onClick={speak} disabled={unavailable}>
+        {talking ? <Square size={15}/> : <Volume2 size={17}/>}
+        {unavailable?'Озвучка недоступна':talking?'Остановить':'Послушать'}
+      </button>
+    </div>
+    <button className="dismiss round" onClick={close} aria-label="Закрыть подсказку"><X size={18}/></button>
+  </aside>;
+}
+
+export function Sheet({children, close, type}) {
+  const ref = useRef(null);
+  useEffect(()=>{
+    const dialog = ref.current;
+    dialog.showModal();
+    return ()=>dialog.close();
+  },[]);
+  return <dialog ref={ref} aria-labelledby="sheet-name" className={'sheet panel-'+type}
+    onCancel={e=>{ e.preventDefault(); close(); }}
+    onClick={e=>{ if(e.target===ref.current) close(); }}>
+    <div className="sheet-body">
+      <button className="round close" aria-label="Закрыть" onClick={close}><X size={22}/></button>
+      {children}
+    </div>
+  </dialog>;
+}
+
+function localTime() {
+  const parts = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'});
+  return parts.format(new Date()).replace(' ','T');
+}
+export function Delivery({delivery, save}) {
+  const [timed,setTimed] = useState(!!delivery.time);
+  return <form onSubmit={e=>{
+    e.preventDefault();
+    const data=new FormData(e.currentTarget);
+    const time=data.get('time')||'';
+    const input=e.currentTarget.elements.time;
+    if(time && (time<localTime() || time.slice(-5)<'10:00' || time.slice(-5)>'22:00')){
+      input.setCustomValidity('Выберите будущее время с 10:00 до 22:00 по Москве');
+      input.reportValidity();
+      return;
+    }
+    save({address:data.get('address').trim(),time});
+  }}>
+    <h2 id="sheet-name">Доставка</h2>
+    <p>{club['Часы']}</p>
+    <label><MapPin size={18}/> Адрес доставки
+      <input name="address" required pattern=".*\S.*" autoComplete="street-address"
+        placeholder="Улица, дом, квартира" defaultValue={delivery.address}/></label>
+    <div className="variants">
+      <button type="button" aria-pressed={!timed} onClick={()=>setTimed(false)}>Ближайшее время</button>
+      <button type="button" aria-pressed={timed} onClick={()=>setTimed(true)}>Ко времени</button>
+    </div>
+    {timed && <label><Clock3 size={18}/> Дата и время по Москве
+      <input type="datetime-local" name="time" required min={localTime()} defaultValue={delivery.time}
+        onChange={e=>e.target.setCustomValidity('')}/></label>}
+    <button type="submit" className="primary">Сохранить</button>
+  </form>;
+}
+
+export function Basket({lines, total, change, back, delivery, edit}) {
+  return <>
+    <h2 id="sheet-name">{lines.length ? 'Корзина' : 'Корзина пока пуста'}</h2>
+    {lines.map(({item,index,variant,count})=>
+      <article className="line" key={item.id+':'+index}>
+        <Photo item={item} id={variant.photo}/>
+        <div><h3>{item.title}</h3><span>{weight(variant.label)}</span>
+          <div className="line-actions">
+            <Stepper item={item} count={count} update={delta=>change(item,index,delta)}/>
+            <strong>{money(count*variant.price)}</strong>
+          </div>
+        </div>
+      </article>)}
+    {lines.length>0 && <>
+      <div className="reward">{total>=giftThreshold ? ui['Подарок'] : ui['Осталось']+' '+money(giftThreshold-total)}
+        <div><span style={{width:Math.min(100,total/giftThreshold*100)+'%'}}/></div>
+      </div>
+      <button className="edit" onClick={edit}><MapPin size={20}/>{delivery.address || 'Выбрать адрес и время'}</button>
+      <div className="sum"><strong>Итого</strong><strong>{money(total)}</strong></div>
+    </>}
+    <button className="primary" onClick={back}>Вернуться в меню</button>
+  </>;
+}
