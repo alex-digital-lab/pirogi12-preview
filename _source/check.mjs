@@ -42,11 +42,43 @@ async function check(width,height) {
     const plus=await el('.plus').first().boundingBox(), nav=await el('.dock').boundingBox();
     console.log('first button bottom',plus.y+plus.height,'dock top',nav.y);
     assert.ok(plus.y+plus.height<=nav.y);
+    const pause=await el('.pause').boundingBox(), dots=await el('.dots').boundingBox();
+    assert.ok(pause.y===dots.y && pause.x>=dots.x+dots.width && pause.x+pause.width<=width);
+  }
+  await click('.pause');
+  await page.waitForFunction(()=>document.querySelector('video').paused);
+  // Sample the media element after mute/volume, not just its DOM attributes.
+  await el('video').evaluate(video=>{
+    const ctx=new AudioContext();
+    const meter=ctx.createAnalyser();
+    ctx.createMediaElementSource(video).connect(meter).connect(ctx.destination);
+    const samples=new Float32Array(meter.fftSize);
+    window.audioPeak=()=>{
+      meter.getFloatTimeDomainData(samples);
+      return Math.max(...samples.map(Math.abs));
+    };
+    document.querySelector('.sound').addEventListener('click',()=>ctx.resume(),{once:true});
+  });
+  await click('.sound');
+  await el('.sound .lucide-volume-2').waitFor();
+  await page.waitForFunction(()=>!document.querySelector('video').paused && window.audioPeak()>.001);
+  console.log('Audio on',await page.evaluate(()=>window.audioPeak()));
+  if(mobile) {
+    await page.waitForTimeout(10500);
+    assert.equal(await el('.current').getAttribute('data-slide'),'0');
+    assert.ok(await el('video').evaluate(v=>!v.paused && !v.muted));
+    await shot('sound');
   }
   await click('.sound');
-  assert.equal(await el('video').evaluate(v=>v.muted),false);
-  await click('.sound');
-  assert.equal(await el('video').evaluate(v=>v.muted),true);
+  await el('.sound .lucide-volume-x').waitFor();
+  await page.waitForFunction(()=>document.querySelector('video').muted && window.audioPeak()===0);
+  if(mobile) {
+    const mutedAt=Date.now();
+    await el('.current[data-slide="1"]').waitFor({timeout:13500});
+    assert.ok(Date.now()-mutedAt>=9000);
+    await el('.dots button').first().click();
+    await page.waitForTimeout(520);
+  }
   await click('.pause');
   await page.waitForFunction(()=>document.querySelector('video').paused);
   if(mobile){
@@ -94,6 +126,9 @@ async function check(width,height) {
   await click('.close');
   await el('.categories button').last().click();
   assert.equal(await el('.product').count(),3);
+  await el('.product-open[aria-label="Клюквенный морс"] .drink-art svg').waitFor();
+  await page.waitForTimeout(480);
+  await shot('drinks');
   await el('.categories button').nth(2).click();
   assert.equal(await el('.product').count(),1);
   await el('.categories button').nth(1).click();

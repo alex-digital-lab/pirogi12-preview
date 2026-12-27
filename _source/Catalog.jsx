@@ -1,10 +1,10 @@
 import React, {useLayoutEffect, useRef, useState} from 'react';
-import {Check, Minus, Plus, Search} from 'lucide-react';
-import {categories, image, menu, money, setsIntro, ui, weight} from './menu';
+import {Check, GlassWater, Minus, Plus, Search} from 'lucide-react';
+import {categories, image, menu, money, setsIntro, weight} from './menu';
 
 export function Photo({item, id, alt=item.title}) {
   return id ? <img src={image(id)} alt={alt} loading="lazy"/> :
-    <span className="watercolor">{ui['Нет фото'].replace('3 000 ₽','3 000 ₽')}</span>;
+    <span className="drink-art" aria-hidden="true"><GlassWater/></span>;
 }
 
 export function Stepper({item, count, update}) {
