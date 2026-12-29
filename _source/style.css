@@ -142,7 +142,7 @@ footer.wrap {display:flex;justify-content:center;padding-block:32px}
 .product-open {display:flex;flex-direction:column;flex:1;text-align:left;width:100%;padding:0;align-items:stretch}
 .product-open::after {content:"";position:absolute;inset:0}
 .product {position:relative;scroll-margin-block:120px 12px}
-.plus, .stepper {position:relative}
+.plus, .stepper, .multi-count {position:relative}
 .product-open:active {transform:none}
 .product-open:focus-visible {outline-offset:-4px}
 .dish {display:block;position:relative;width:100%;aspect-ratio:1.4;background:var(--sand);overflow:hidden}
@@ -179,6 +179,9 @@ footer.wrap {display:flex;justify-content:center;padding-block:32px}
 .stepper {display:flex; align-items:center;justify-content:space-between;gap:4px; background:var(--orange);border-radius:99px;animation:spring .32s cubic-bezier(.2,1.6,.38,1)}
 .stepper button {display:grid;place-items:center;border-radius:50%}
 .stepper output {font-weight:600;font-variant-numeric:tabular-nums}
+.multi-count {display:flex;align-items:center;justify-content:space-around;gap:12px;padding:0 12px;min-width:120px;background:var(--orange);border-radius:99px;font-weight:600}
+.purchase:has(.multi-count) {flex-direction:column;align-items:stretch}
+.purchase:has(.multi-count) .cost {flex-direction:row;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
 .empty {text-align:center;padding:32px 0}
 .empty p {margin-bottom:16px}
 @keyframes spring {from{transform:scale(.84)}to{transform:scale(1)}}
@@ -193,6 +196,12 @@ footer.wrap {display:flex;justify-content:center;padding-block:32px}
 .sheet[open] {animation:rise .32s var(--curve)}
 .sheet::backdrop {background:rgb(3 28 29 / 46%);animation:fade .2s ease-out}
 .sheet-body {padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+.panel-cart[open] {display:flex;flex-direction:column}
+.panel-cart .sheet-body {display:flex;flex-direction:column;min-height:0;max-height:92dvh;padding:0}
+.cart-content {overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:24px 20px 12px}
+.cart-summary {flex:none;padding:10px 20px calc(16px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -4px 16px #0b3b3c12}
+.cart-summary .edit {min-height:44px;margin:0;padding:8px 12px}
+.cart-summary .sum {margin-top:8px}
 .sheet h2 {margin-right:40px;margin-bottom:16px;font-size:26px}
 .sheet p {margin-top:10px;color:var(--muted);line-height:1.5}
 .close {position:absolute;top:12px;right:12px;z-index:2;background:white;box-shadow:0 2px 10px #0b3b3c18}
@@ -309,10 +318,12 @@ form input {
   footer.wrap {padding-bottom:calc(88px + env(safe-area-inset-bottom))}
   .dock {
     position:fixed;inset:auto 0 0;z-index:4;display:grid;align-items:center;
-    grid-template-columns:repeat(3,1fr) 1.65fr;gap:2px;box-shadow:0 -4px 20px #0b3b3c0d;
+    grid-template-columns:repeat(4,minmax(44px,1fr)) minmax(100px,1.55fr);gap:2px;box-shadow:0 -4px 20px #0b3b3c0d;
     padding:6px 12px calc(6px + env(safe-area-inset-bottom));background:white;
   }
   .dock button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);min-height:52px;font-weight:500;font-size:13px}
+  .dock .dock-call {display:flex;flex-direction:column;gap:3px;color:var(--muted);min-height:52px;font-weight:500;font-size:13px}
+  .dock-call .call-icon {width:24px;height:24px;background:transparent}
   .dock .menu-link {color:var(--ink)}
   .dock .menu-link svg {color:var(--orange)}
   .dock .bag {color:white;display:grid;grid-template-columns:auto auto;grid-template-rows:1fr 1fr;gap:0 7px;line-height:1.14;border-radius:18px;padding:6px 10px}
@@ -351,6 +362,7 @@ form input {
   .purchase {margin-top:6px}
   .purchase strong {font-size:18px}
   .purchase .stepper {width:100%}
+  .purchase .multi-count {width:100%}
 }
 @media (max-width:359px) {
   :root {--edge:12px}

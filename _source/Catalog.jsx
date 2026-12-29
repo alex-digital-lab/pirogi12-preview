@@ -1,5 +1,5 @@
 import React, {useLayoutEffect, useRef, useState} from 'react';
-import {Check, Gift, Minus, Plus, Search} from 'lucide-react';
+import {Check, ChevronRight, Gift, Minus, Plus, Search} from 'lucide-react';
 import {categories, image, menu, money, setsIntro, ui, weight} from './menu';
 import {banner} from './Promo';
 
@@ -21,9 +21,11 @@ export function Stepper({item, count, update}) {
 }
 
 function Card({item, cart, change, open}) {
-  const index = Math.max(0, item.variants.findIndex((_,i)=>cart[item.id+':'+i]));
+  const quantities = item.variants.map((_,i)=>cart[item.id+':'+i] || 0);
+  const index = Math.max(0, quantities.findIndex(Boolean));
   const variant = item.variants[index];
-  const count = cart[item.id+':'+index] || 0;
+  const count = quantities.reduce((total,n)=>total+n,0);
+  const multiple = quantities.filter(Boolean).length>1;
   const card = useRef(null);
   const selected = count > 0;
   const previous = useRef(selected);
@@ -44,8 +46,10 @@ function Card({item, cart, change, open}) {
       <span className="product-name">{item.title}</span>
     </button>
     <div className="purchase">
-      <div className="cost"><span className="weight">{weight(variant.label)}</span><strong>{money(variant.price)}</strong></div>
-      {count ? <Stepper item={item} count={count} update={delta=>change(item,index,delta)}/> :
+      <div className="cost"><span className="weight">{multiple?ui['Разные веса']:weight(variant.label)}</span><strong>{multiple?ui['Цена от']+' '+money(Math.min(...item.variants.map(v=>v.price))):money(variant.price)}</strong></div>
+      {multiple ? <button className="multi-count" aria-label={'В корзине '+count+'. Выбрать вес: '+item.title} onClick={()=>open('product',item)}>
+        <span>{count} {ui['В корзине']}</span><ChevronRight size={18}/>
+      </button> : count ? <Stepper item={item} count={count} update={delta=>change(item,index,delta)}/> :
         <button className="plus round" aria-label={'Добавить: '+item.title} onClick={()=>change(item,0,1)}><Plus/></button>}
     </div>
   </article>;

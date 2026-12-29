@@ -7,13 +7,14 @@ import {banner} from './Promo';
 export function Hint({hint, close, expire}) {
   const [talking,setTalking] = useState(false);
   const [unavailable,setUnavailable] = useState(false);
+  const [duration,setDuration] = useState(0);
   const voice = useRef(null);
   const recorded = __VOICE_FILES__.includes(hint.file);
   useEffect(()=> {
     if (talking) return;
-    const timeout = setTimeout(expire, 8500);
+    const timeout = setTimeout(expire, Math.max(8500,Math.ceil(duration*1000)+1000));
     return () => clearTimeout(timeout);
-  }, [talking,unavailable]);
+  }, [talking,unavailable,duration]);
   useEffect(()=>{
     const audio = voice.current;
     return () => {
@@ -44,7 +45,8 @@ export function Hint({hint, close, expire}) {
   return <aside className="hint">
     <div className={'portrait '+hint.who}><img src={banner(hint.who)} alt={hint.who==='zara'?'Зара':'Тимур'}/></div>
     <div><p role="status">{hint.text}</p>
-      {recorded && <audio ref={voice} preload="none" src={'./media/audio/'+hint.file}
+      {recorded && <audio ref={voice} preload="metadata" src={'./media/audio/'+hint.file}
+        onLoadedMetadata={e=>setDuration(Number.isFinite(e.currentTarget.duration)?e.currentTarget.duration:0)}
         onPause={()=>setTalking(false)} onEnded={()=>setTalking(false)} onError={noVoice}/>}
       {unavailable ? <span className="voice-note" role="status">
         {club[hint.who==='zara'?'Голос Зары':'Голос Тимура']}
@@ -74,11 +76,11 @@ export function Sheet({children, close, type}) {
   </dialog>;
 }
 
-export function CallLink({compact=false}) {
+export function CallLink({compact=false,dock=false}) {
   const phone=ui['Телефон'];
-  return <a className="call-link" href={'tel:'+phone.replace(/[^+0-9]/g,'')} aria-label={'Позвонить '+phone}>
+  return <a className={'call-link'+(dock?' dock-call':'')} href={'tel:'+phone.replace(/[^+0-9]/g,'')} aria-label={'Позвонить '+phone}>
     <span className="call-icon"><Phone size={20} aria-hidden="true"/></span>
-    {!compact && <span>Позвонить <span className="phone-number">{phone}</span></span>}
+    {dock ? <span>Звонок</span> : !compact && <span>Позвонить <span className="phone-number">{phone}</span></span>}
   </a>;
 }
 
@@ -119,6 +121,7 @@ export function Delivery({delivery, save}) {
 
 export function Basket({lines, total, change, back, delivery, edit, children}) {
   return <>
+    <div className="cart-content">
     <h2 id="sheet-name">{lines.length ? 'Корзина' : 'Корзина пока пуста'}</h2>
     {children}
     {lines.map(({item,index,variant,count})=>
@@ -135,9 +138,12 @@ export function Basket({lines, total, change, back, delivery, edit, children}) {
       <div className="reward">{total>=giftThreshold ? ui['Подарок'] : ui['Осталось']+' '+money(giftThreshold-total)}
         <div><span style={{width:Math.min(100,total/giftThreshold*100)+'%'}}/></div>
       </div>
-      <button className="edit" onClick={edit}><MapPin size={20}/>{delivery.address || 'Выбрать адрес и время'}</button>
-      <div className="sum"><strong>Итого</strong><strong>{money(total)}</strong></div>
     </>}
     <button className="primary" onClick={back}>Вернуться в меню</button>
+    </div>
+    {lines.length>0 && <div className="cart-summary">
+      <button className="edit" onClick={edit}><MapPin size={20}/>{delivery.address || 'Выбрать адрес и время'}</button>
+      <div className="sum"><strong>Итого</strong><strong>{money(total)}</strong></div>
+    </div>}
   </>;
 }

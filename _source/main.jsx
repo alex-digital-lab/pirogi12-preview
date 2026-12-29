@@ -76,7 +76,7 @@ function Shop() {
   function open(type, item) {
     setHint(null);
     if(type==='sets' || type==='savory') return select(type);
-    if(type==='points' || type==='cart') showHint(type);
+    if(type==='points' || (type==='cart' && count>0)) showHint(type);
     if(type==='offers') showHint('promo');
     setPanel({type,item});
   }
@@ -111,7 +111,7 @@ function Shop() {
     <nav className="dock" aria-label="Основное меню">
       <button className="menu-link" onClick={()=>select(group)}><Utensils/>Меню</button>
       <button onClick={()=>open('points')}><Star/>Баллы</button>
-      {promos}{bag}
+      {promos}<CallLink dock/>{bag}
     </nav>
     {!panel && toast}
     {panel && <Sheet type={type} key={type} close={close}>

@@ -92,6 +92,11 @@ try {
     ['.offers',['zara_promo_1','timur_promo_1']],
     ['.bag',['zara_cart_1','timur_cart_1']]
   ]) {
+    if(button==='.bag') {
+      await el('.categories button').nth(1).tap();
+      await el('.plus').first().tap();
+      await tap('.dismiss');
+    }
     for(const name of [...names,names[0]]){
       await tap('.dock '+button);
       await verify(name);
@@ -99,6 +104,7 @@ try {
     }
   }
   // Change the selected drink while the first recording is playing.
+  await el('.categories button').last().tap();
   await el('.plus').first().tap();
   await tap('.listen');
   const previous=await el('.hint audio').elementHandle();
