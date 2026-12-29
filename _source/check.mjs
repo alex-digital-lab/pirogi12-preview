@@ -138,8 +138,8 @@ async function check(width,height) {
   await shot('story');
   await page.keyboard.press('Escape');
   await click('.address');
-  await checkPhone('.panel-delivery');
   await page.waitForTimeout(360);
+  await checkPhone('.panel-delivery');
   await shot('delivery');
   await el('[name=address]').fill('Тестовый адрес');
   await click('form .primary');

@@ -4,7 +4,8 @@ import {ChevronDown, Gift, MapPin, ShoppingBag, Star, Utensils} from 'lucide-rea
 import {menu, money, club, ui, giftThreshold, replies} from './menu';
 import Promo, {banner} from './Promo';
 import {Catalog, Details} from './Catalog';
-import {Basket, CallLink, Delivery, Hint, Sheet} from './Panels';
+import {Basket, CallLink, Checkout, Delivery, Hint, OrderComplete, Sheet} from './Panels';
+import {submitTrialOrder} from './order-service';
 import './style.css';
 
 const session = 'pirogi12-preview';
@@ -36,8 +37,14 @@ function Shop() {
   const [group,setGroup]=useState('savory');
   const [search,setSearch]=useState('');
   const [panel,setPanel]=useState(null);
-  const [delivery,setDelivery]=useState(()=>JSON.parse(sessionStorage.getItem('delivery') || '{"address":"","time":""}'));
+  const [delivery,setDelivery]=useState(()=>{
+    let previous={address:'',time:''};
+    try { previous=JSON.parse(sessionStorage.getItem('delivery')) || previous; } catch {}
+    sessionStorage.removeItem('delivery');
+    return previous;
+  });
   const [cart,setCart]=useState({});
+  const [receipt,setReceipt]=useState(null);
   const [hint,setHint]=useState(null);
   const rotation=useRef({});
   const lines=menu.flatMap(item=>item.variants.map((variant,index)=>({
@@ -82,7 +89,12 @@ function Shop() {
   }
   function close() {
     setHint(null);
-    setPanel(panel?.item==='from-cart' ? {type:'cart'} : null);
+    if (type==='complete') {
+      setReceipt(null);
+      setCart({});
+      setDelivery({address:'',time:''});
+    }
+    setPanel(panel?.item==='from-cart' || type==='checkout' ? {type:'cart'} : null);
   }
   const time=delivery.time ? new Date(delivery.time).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : 'Ближайшее время';
   const toast=hint && <Hint key={hint.file} hint={hint} close={()=>setHint(null)}
@@ -121,10 +133,16 @@ function Shop() {
       }}/>}
       {type==='delivery' && <Delivery delivery={delivery} save={value=>{
         setDelivery(value);
-        sessionStorage.setItem('delivery',JSON.stringify(value));
         close();
       }}/>}
-      {type==='cart' && <Basket {...{lines,total,change,delivery}} edit={()=>open('delivery','from-cart')} back={close}>{toast}</Basket>}
+      {type==='cart' && <Basket {...{lines,total,change,delivery}} edit={()=>open('delivery','from-cart')} back={close}
+        checkout={()=>open('checkout')}>{toast}</Basket>}
+      {type==='checkout' && <Checkout {...{delivery,total}} back={()=>setPanel({type:'cart'})} submit={guest=>{
+        setReceipt(submitTrialOrder({lines,total,guest}));
+        setDelivery({address:'',time:''});
+        setPanel({type:'complete'});
+      }}/>}
+      {type==='complete' && <OrderComplete receipt={receipt} back={close}/>}
       {type==='points' && <>
         <h2 id="sheet-name">Баллы</h2>
         <div className="balance grain"><Star/>{club['Баллы']} Б</div>
